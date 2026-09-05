@@ -40,11 +40,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#101422' },
-  ],
+  colorScheme: 'dark',
+  themeColor: '#050A16',
 }
 
 export default function RootLayout({
@@ -55,10 +52,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-background ${inter.variable} ${spaceGrotesk.variable}`}
+      className={`dark bg-[#050A16] ${inter.variable} ${spaceGrotesk.variable}`}
     >
-      <body className="font-sans antialiased">
-        {children}
+      <body className="relative min-h-screen bg-[#050A16] font-sans text-foreground antialiased selection:bg-blue-600/30 selection:text-white">
+        <div className="relative z-10">{children}</div>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

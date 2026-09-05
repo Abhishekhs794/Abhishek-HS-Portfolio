@@ -29,15 +29,18 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="scroll-mt-20 px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-sm font-medium uppercase tracking-widest text-primary">
+    <section
+      id="contact"
+      className="relative z-10 scroll-mt-20 overflow-hidden border-t border-[#E2E8F0] bg-[#F7F9FC] px-4 py-20 sm:px-6"
+    >
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <p className="font-mono text-sm font-medium uppercase tracking-widest text-blue-600">
           07 — Contact
         </p>
-        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-balance text-[#0B1528] sm:text-4xl">
           Get In Touch
         </h2>
-        <p className="mt-4 max-w-2xl text-pretty text-muted-foreground">
+        <p className="mt-4 max-w-2xl text-pretty text-[#475569]">
           Have a project in mind or just want to chat about tech? Feel free to
           reach out through the form or my social links.
         </p>
@@ -48,21 +51,21 @@ export function Contact() {
             <ContactCard label="Email">
               <a
                 href={`mailto:${contact.email}`}
-                className="font-medium text-foreground transition-colors hover:text-primary"
+                className="font-medium text-[#0B1528] transition-colors hover:text-blue-600"
               >
                 {contact.email}
               </a>
             </ContactCard>
 
             <ContactCard label="Location">
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-[#0B1528]">
                 {profile.location}
               </span>
             </ContactCard>
 
             {(!githubIsPlaceholder || !linkedinIsPlaceholder) && (
-              <div className="rounded-2xl border border-border bg-card p-6">
-                <p className="text-sm font-semibold text-foreground">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+                <p className="text-sm font-semibold text-[#0B1528]">
                   Connect with me
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
@@ -80,7 +83,7 @@ export function Contact() {
           {/* Form */}
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-border bg-card p-6 sm:p-8"
+            className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="First Name" name="firstName" />
@@ -92,7 +95,7 @@ export function Contact() {
             <div className="mt-4">
               <label
                 htmlFor="message"
-                className="mb-1.5 block text-sm font-medium text-foreground"
+                className="mb-1.5 block text-sm font-medium text-[#0B1528]"
               >
                 Message
               </label>
@@ -101,17 +104,17 @@ export function Contact() {
                 name="message"
                 rows={5}
                 required
-                className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/30"
+                className="w-full resize-y rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm text-[#0B1528] outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <button
               type="submit"
-              className="mt-6 w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
+              className="mt-6 w-full rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-opacity hover:opacity-90 sm:w-auto"
             >
               Submit
             </button>
             {sent && (
-              <p className="mt-4 text-sm text-muted-foreground" role="status">
+              <p className="mt-4 text-sm text-[#475569]" role="status">
                 Your email app should open with the message ready to send.
               </p>
             )}
@@ -130,8 +133,8 @@ function ContactCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
-      <p className="text-sm font-semibold text-foreground">{label}</p>
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+      <p className="text-xs font-mono uppercase tracking-wider text-slate-500">{label}</p>
       <div className="mt-1.5 text-sm">{children}</div>
     </div>
   )
@@ -152,7 +155,7 @@ function Field({
     <div>
       <label
         htmlFor={name}
-        className="mb-1.5 block text-sm font-medium text-foreground"
+        className="mb-1.5 block text-sm font-medium text-[#0B1528]"
       >
         {label}
       </label>
@@ -161,7 +164,7 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/30"
+        className="w-full rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm text-[#0B1528] outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
       />
     </div>
   )
@@ -173,7 +176,7 @@ function SocialLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-[#0B1528] transition-colors hover:border-blue-500 hover:bg-white hover:text-blue-600"
     >
       {label}
       <span aria-hidden="true">&rarr;</span>

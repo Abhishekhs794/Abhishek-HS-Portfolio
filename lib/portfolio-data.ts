@@ -12,8 +12,8 @@ export const profile = {
 // GitHub/LinkedIn were not detected from the existing portfolio — add them here when available.
 export const contact = {
   email: 'ssomashekhar794@gmail.com',
-  github: '#', // add your GitHub profile URL, e.g. https://github.com/your-username
-  linkedin: '#', // add your LinkedIn profile URL, e.g. https://www.linkedin.com/in/your-handle
+  github: 'https://github.com/Abhishekhs794',
+  linkedin: 'https://www.linkedin.com/in/abhishek-hs-798505258',
 }
 
 export const traits = ['Collaborative', 'Problem Solver', 'Continuous Learner']

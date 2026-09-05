@@ -15,11 +15,16 @@ export function Reveal({
   as?: 'div' | 'li' | 'section' | 'article'
 }) {
   const ref = useRef<HTMLElement | null>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
     const node = ref.current
     if (!node) return
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true)
+      return
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -30,7 +35,7 @@ export function Reveal({
           }
         })
       },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.01, rootMargin: '50px' },
     )
 
     observer.observe(node)
@@ -42,7 +47,7 @@ export function Reveal({
   return (
     <Component
       ref={ref}
-      className={cn('reveal', visible && 'is-visible', className)}
+      className={cn('reveal is-visible', className)}
       style={{ '--reveal-delay': `${delay}ms` } as React.CSSProperties}
     >
       {children}
