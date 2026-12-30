@@ -1,13 +1,16 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from '@/components/motion-primitives'
 
 export function IntroOverlay() {
-  const [step, setStep] = useState<number>(0) // 0: initial, 1: "Hi.", 2: "Welcome to my portfolio.", 3: exiting, 4: unmounted
+  const [step, setStep] = useState<number>(0)
   const overlayRef = useRef<HTMLDivElement>(null)
   const stepRef = useRef<number>(0)
   const isProcessingRef = useRef<boolean>(false)
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null)
+  const prefersReduced = useReducedMotion()
 
   stepRef.current = step
 
@@ -25,6 +28,13 @@ export function IntroOverlay() {
     }
   }
 
+  const skipIntro = () => {
+    if (stepRef.current >= 3) return
+    stepRef.current = 3
+    resetScrollToTop()
+    setStep(3)
+  }
+
   const advanceStep = () => {
     if (isProcessingRef.current || stepRef.current >= 3) {
       return
@@ -40,14 +50,12 @@ export function IntroOverlay() {
       return next
     })
 
-    // 380ms debounce lock so one gesture cannot advance multiple states
     setTimeout(() => {
       isProcessingRef.current = false
     }, 380)
   }
 
   useEffect(() => {
-    // 1. Disable browser automatic scroll restoration to avoid starting at previous scroll positions or anchors
     if (typeof window !== 'undefined') {
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual'
@@ -57,12 +65,12 @@ export function IntroOverlay() {
 
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-
-    // Focus overlay for keyboard events inside iframe/browser
     overlayRef.current?.focus()
 
     const handleClick = (e: MouseEvent) => {
       if (stepRef.current < 3) {
+        const target = e.target as HTMLElement | null
+        if (target?.closest('[data-skip-intro]')) return
         e.preventDefault()
         e.stopPropagation()
         advanceStep()
@@ -77,7 +85,6 @@ export function IntroOverlay() {
           advanceStep()
         }
       } else if (stepRef.current === 3) {
-        // Absorb trailing wheel inertia during the fade-out so it cannot scroll the page down
         e.preventDefault()
         e.stopPropagation()
       }
@@ -85,11 +92,12 @@ export function IntroOverlay() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (stepRef.current < 3) {
-        // Allow common browser refresh keys (Cmd/Ctrl+R, F5, F12)
-        if ((e.metaKey || e.ctrlKey) && (e.key === 'r' || e.key === 'R')) {
-          return
-        }
-        if (e.key === 'F5' || e.key === 'F12') {
+        if ((e.metaKey || e.ctrlKey) && (e.key === 'r' || e.key === 'R')) return
+        if (e.key === 'F5' || e.key === 'F12') return
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          e.stopPropagation()
+          skipIntro()
           return
         }
         e.preventDefault()
@@ -117,40 +125,36 @@ export function IntroOverlay() {
 
     const handleTouchMove = (e: TouchEvent) => {
       if (stepRef.current < 3) {
-        if (e.cancelable) {
-          e.preventDefault()
-        }
+        if (e.cancelable) e.preventDefault()
         if (touchStartRef.current && e.touches.length > 0) {
           const deltaY = e.touches[0].clientY - touchStartRef.current.y
           const deltaX = e.touches[0].clientX - touchStartRef.current.x
-          // Swipe threshold: 25px in either vertical or horizontal direction
           if (Math.abs(deltaY) > 25 || Math.abs(deltaX) > 25) {
-            touchStartRef.current = null // Only trigger once per swipe gesture
+            touchStartRef.current = null
             advanceStep()
           }
         }
       } else if (stepRef.current === 3) {
-        if (e.cancelable) {
-          e.preventDefault()
-        }
+        if (e.cancelable) e.preventDefault()
       }
     }
 
     const handleTouchEnd = (e: TouchEvent) => {
       if (stepRef.current < 3 && touchStartRef.current) {
+        const target = e.target as HTMLElement | null
+        if (target?.closest('[data-skip-intro]')) {
+          touchStartRef.current = null
+          return
+        }
         const elapsed = Date.now() - touchStartRef.current.time
-        // Tap gesture: released without exceeding swipe distance
         if (elapsed < 600) {
-          if (e.cancelable) {
-            e.preventDefault()
-          }
+          if (e.cancelable) e.preventDefault()
           advanceStep()
         }
         touchStartRef.current = null
       }
     }
 
-    // Attach listeners on both window and document
     window.addEventListener('click', handleClick, { capture: true })
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true })
     window.addEventListener('keydown', handleKeyDown, { capture: true })
@@ -175,234 +179,208 @@ export function IntroOverlay() {
     }
   }, [])
 
-  // Handle exiting animation, scroll pinning, and final unmount
   useEffect(() => {
     if (step === 3) {
       resetScrollToTop()
       const rafId = requestAnimationFrame(resetScrollToTop)
+      const exitDuration = prefersReduced ? 200 : 800
 
       const timer = setTimeout(() => {
         document.body.style.overflow = ''
         resetScrollToTop()
         setStep(4)
-      }, 700)
+      }, exitDuration)
 
       return () => {
         cancelAnimationFrame(rafId)
         clearTimeout(timer)
       }
     }
-  }, [step])
+  }, [step, prefersReduced])
 
-  if (step === 4) {
-    return null
-  }
+  if (step === 4) return null
 
   return (
-    <div
+    <motion.div
       ref={overlayRef}
       tabIndex={0}
       role="region"
       aria-label="Introduction"
       aria-live="polite"
       onClick={(e) => {
+        const target = e.target as HTMLElement | null
+        if (target?.closest('[data-skip-intro]')) return
         e.preventDefault()
         e.stopPropagation()
         advanceStep()
       }}
-      className={`fixed inset-0 z-[100] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[#080B14] px-6 text-center outline-none transition-all duration-700 ease-out ${
-        step === 3 ? 'pointer-events-none -translate-y-4 opacity-0' : 'opacity-100'
+      initial={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+      animate={
+        step === 3
+          ? prefersReduced
+            ? { opacity: 0 }
+            : { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.98 }
+          : { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }
+      }
+      transition={{ duration: prefersReduced ? 0.2 : 0.8, ease: EASE_OUT_EXPO }}
+      className={`dot-grid-dark fixed inset-0 z-[100] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[#09090b] px-6 text-center outline-none ${
+        step === 3 ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Scoped CSS Keyframes for Continuous, Smooth GPU Atmospheric Glows */}
-      <style>{`
-        @keyframes intro-glow-drift-1 {
-          0% {
-            transform: translate3d(-8%, -6%, 0) scale(1);
-          }
-          33% {
-            transform: translate3d(12%, 10%, 0) scale(1.08);
-          }
-          66% {
-            transform: translate3d(2%, 18%, 0) scale(0.95);
-          }
-          100% {
-            transform: translate3d(-8%, -6%, 0) scale(1);
-          }
-        }
-
-        @keyframes intro-glow-drift-2 {
-          0% {
-            transform: translate3d(8%, 10%, 0) scale(0.96);
-          }
-          40% {
-            transform: translate3d(-14%, 4%, 0) scale(1.06);
-          }
-          75% {
-            transform: translate3d(-6%, -14%, 0) scale(1.02);
-          }
-          100% {
-            transform: translate3d(8%, 10%, 0) scale(0.96);
-          }
-        }
-
-        @keyframes intro-glow-drift-3 {
-          0% {
-            transform: translate3d(0, -8%, 0) scale(1.04);
-          }
-          35% {
-            transform: translate3d(-12%, 12%, 0) scale(0.94);
-          }
-          70% {
-            transform: translate3d(14%, -4%, 0) scale(1.06);
-          }
-          100% {
-            transform: translate3d(0, -8%, 0) scale(1.04);
-          }
-        }
-
-        .intro-glow-1 {
-          animation: intro-glow-drift-1 26s ease-in-out infinite;
-        }
-
-        .intro-glow-2 {
-          animation: intro-glow-drift-2 30s ease-in-out infinite;
-        }
-
-        .intro-glow-3 {
-          animation: intro-glow-drift-3 20s ease-in-out infinite;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .intro-glow-1,
-          .intro-glow-2,
-          .intro-glow-3 {
-            animation: none !important;
-            transform: none !important;
-          }
-        }
-      `}</style>
-
-      {/* Autonomous Ambient Moving Background Atmosphere (3 subtle blue glows) */}
-      <div
+      {/* Flat corner frame accents */}
+      <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none fixed left-6 top-6 h-8 w-8 border-l-2 border-t-2 border-zinc-800"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-6 right-6 h-8 w-8 border-b-2 border-r-2 border-zinc-800"
+      />
+
+      {/* Skip Intro Button */}
+      <button
+        type="button"
+        data-skip-intro
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          skipIntro()
+        }}
+        className="absolute right-6 top-6 z-20 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-zinc-300 transition-colors hover:border-emerald-500 hover:text-emerald-400"
       >
-        {/* Glow 1: Deep Navy/Blue #0B3B8F */}
-        <div
-          className="intro-glow-1 absolute -left-[12vw] -top-[10vh] h-[55vw] w-[55vw] min-h-[500px] min-w-[500px] max-h-[850px] max-w-[850px] rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(11, 59, 143, 0.32) 0%, rgba(11, 59, 143, 0.10) 45%, transparent 70%)',
-            filter: 'blur(80px)',
-            willChange: 'transform',
-          }}
-        />
+        Skip &rarr;
+      </button>
 
-        {/* Glow 2: Vibrant Mid-Blue #1259C3 */}
-        <div
-          className="intro-glow-2 absolute -bottom-[12vh] -right-[12vw] h-[60vw] w-[60vw] min-h-[520px] min-w-[520px] max-h-[900px] max-w-[900px] rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(18, 89, 195, 0.24) 0%, rgba(18, 89, 195, 0.08) 50%, transparent 70%)',
-            filter: 'blur(90px)',
-            willChange: 'transform',
-          }}
-        />
-
-        {/* Glow 3: Accent Blue #2563EB */}
-        <div
-          className="intro-glow-3 absolute left-[25vw] top-[18vh] h-[45vw] w-[45vw] min-h-[420px] min-w-[420px] max-h-[700px] max-w-[700px] rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, rgba(37, 99, 235, 0.05) 45%, transparent 70%)',
-            filter: 'blur(75px)',
-            willChange: 'transform',
-          }}
-        />
-
-        {/* Subtle Vignette & Contrast Preserver */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, transparent 35%, rgba(8, 11, 20, 0.4) 85%)',
-          }}
-        />
-      </div>
-
-      {/* Central Interactive Content Display */}
+      {/* Central Animated Sequence */}
       <div className="relative z-10 flex min-h-[180px] w-full max-w-4xl items-center justify-center sm:min-h-[220px]">
-        {/* State 0: Initial Ambient State */}
-        <div
-          className={`absolute transition-all duration-700 ease-out ${
-            step === 0
-              ? 'scale-100 opacity-100'
-              : 'pointer-events-none scale-95 opacity-0'
-          }`}
-        >
-          <div className="flex flex-col items-center">
-            {/* Subtle glowing beacon dot */}
-            <div className="h-3 w-3 animate-pulse rounded-full bg-blue-500 shadow-[0_0_18px_rgba(59,130,246,0.8)]" />
-          </div>
-        </div>
+        <AnimatePresence mode="wait">
+          {step === 0 && (
+            <motion.div
+              key="step-0"
+              initial={{ opacity: 0, scale: 0.78 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.2 }}
+              transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+              className="flex flex-col items-center justify-center"
+            >
+              <div className="relative flex items-center justify-center">
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute h-14 w-14 rounded-full border border-emerald-500/45"
+                  animate={
+                    prefersReduced
+                      ? undefined
+                      : { scale: [1, 2], opacity: [0.65, 0] }
+                  }
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+                />
+                <div className="h-3.5 w-3.5 rounded-full bg-emerald-500" />
+              </div>
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25, duration: 0.45, ease: EASE_OUT_EXPO }}
+                className="mt-8 font-mono text-xs uppercase tracking-[0.28em] text-emerald-400"
+              >
+                Abhishek H.S
+              </motion.p>
+            </motion.div>
+          )}
 
-        {/* State 1: "Hi." */}
-        <div
-          className={`absolute transition-all duration-700 ease-out ${
-            step === 1
-              ? 'translate-y-0 scale-100 opacity-100'
-              : 'pointer-events-none translate-y-3 scale-95 opacity-0'
-          }`}
-        >
-          <h1 className="font-display text-7xl font-bold tracking-tight text-white sm:text-8xl md:text-9xl">
-            Hi<span className="text-blue-500">.</span>
-          </h1>
-        </div>
+          {step === 1 && (
+            <motion.div
+              key="step-1"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -22 }}
+              transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+              className="overflow-hidden py-2"
+            >
+              <motion.h1
+                initial={{ y: '105%' }}
+                animate={{ y: '0%' }}
+                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                className="font-display text-7xl font-bold tracking-tight text-zinc-50 sm:text-8xl md:text-9xl"
+              >
+                Hi<span className="text-emerald-500">.</span>
+              </motion.h1>
+            </motion.div>
+          )}
 
-        {/* State 2: "Welcome to my portfolio." */}
-        <div
-          className={`absolute transition-all duration-700 ease-out ${
-            step === 2
-              ? 'translate-y-0 scale-100 opacity-100'
-              : 'pointer-events-none translate-y-3 scale-95 opacity-0'
-          }`}
-        >
-          <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-            Welcome to my portfolio<span className="text-blue-500">.</span>
-          </h1>
-        </div>
+          {step === 2 && (
+            <motion.div
+              key="step-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -18 }}
+              transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+              className="flex flex-col items-center gap-3"
+            >
+              <div className="overflow-hidden py-1">
+                <motion.h1
+                  initial={{ y: '105%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                  className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl md:text-6xl lg:text-7xl"
+                >
+                  Welcome to my{' '}
+                  <span className="text-emerald-400">portfolio</span>
+                  <span className="text-emerald-500">.</span>
+                </motion.h1>
+              </div>
+              <motion.span
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.25, duration: 0.6, ease: EASE_OUT_EXPO }}
+                className="h-[2px] w-24 origin-center bg-emerald-500"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Subtle Bottom Interaction Guidance Prompt */}
-      <div
-        className={`absolute bottom-10 flex flex-col items-center gap-2 transition-opacity duration-700 sm:bottom-14 ${
-          step === 3 ? 'opacity-0' : 'opacity-80'
-        }`}
+      {/* Bottom Guidance & Step Dots */}
+      <motion.div
+        animate={{ opacity: step === 3 ? 0 : 0.9, y: step === 3 ? 12 : 0 }}
+        transition={{ duration: 0.3 }}
+        className="absolute bottom-10 flex flex-col items-center gap-3 sm:bottom-14"
       >
-        <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
-          {step === 0 && 'Click, scroll, or press any key to begin'}
-          {step === 1 && 'Click, scroll, or press any key to continue'}
-          {step === 2 && 'Click, scroll, or press any key to enter'}
-        </span>
-        <div className="mt-1 flex items-center gap-1.5">
-          <span
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              step === 0 ? 'w-5 bg-blue-500' : 'w-1.5 bg-slate-600'
-            }`}
-          />
-          <span
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              step === 1 ? 'w-5 bg-blue-500' : 'w-1.5 bg-slate-600'
-            }`}
-          />
-          <span
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              step === 2 ? 'w-5 bg-blue-500' : 'w-1.5 bg-slate-600'
-            }`}
-          />
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={step}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="font-mono text-xs uppercase tracking-widest text-zinc-400"
+          >
+            {step === 0 && 'Click, scroll, or press any key to begin'}
+            {step === 1 && 'Click, scroll, or press any key to continue'}
+            {step === 2 && 'Click, scroll, or press any key to enter'}
+          </motion.span>
+        </AnimatePresence>
+
+        <div className="flex items-center gap-2">
+          {[0, 1, 2].map((idx) => {
+            const active = step === idx
+            return (
+              <span
+                key={idx}
+                className="relative flex h-1.5 items-center justify-center rounded-full bg-zinc-800 transition-all duration-300"
+                style={{ width: active ? 24 : 6 }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="intro-step-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full bg-emerald-500"
+                  />
+                )}
+              </span>
+            )
+          })}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

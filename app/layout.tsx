@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
+import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
 
 const inter = Inter({
@@ -16,9 +17,9 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
-  title: 'Abhishek H.S — AI & Web Development Portfolio',
+  title: 'Abhishek H.S — Python Backend, APIs & AI/ML Portfolio',
   description:
-    'Portfolio of Abhishek H.S, a final-year BCA student focused on AI, Python, PHP, and Web Development.',
+    'Portfolio of Abhishek H.S, a final-year BCA student (Class of 2027) focused on Python Backend, FastAPI, REST APIs, SQL/SQLite, Data Analytics, and AI/ML.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#050A16',
+  themeColor: '#09090b',
 }
 
 export default function RootLayout({
@@ -52,10 +53,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-[#050A16] ${inter.variable} ${spaceGrotesk.variable}`}
+      className={`dark bg-[#09090b] ${inter.variable} ${spaceGrotesk.variable}`}
     >
-      <body className="relative min-h-screen bg-[#050A16] font-sans text-foreground antialiased selection:bg-blue-600/30 selection:text-white">
-        <div className="relative z-10">{children}</div>
+      <body className="relative min-h-screen bg-[#09090b] font-sans text-foreground antialiased selection:bg-emerald-500/30 selection:text-white">
+        <MotionProvider>
+          <div className="relative z-10">{children}</div>
+        </MotionProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

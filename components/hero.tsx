@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
 import Image from 'next/image'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, FileDown } from 'lucide-react'
 import { profile, contact } from '@/lib/portfolio-data'
-import { Reveal } from '@/components/reveal'
+import { MagneticButton } from '@/components/motion-primitives'
 
 function GitHubIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -37,264 +36,197 @@ function LinkedInIcon({ className = 'h-4 w-4' }: { className?: string }) {
 }
 
 export function Hero() {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  
-  // Parallax layer references
-  const bgGlowRef = useRef<HTMLDivElement | null>(null)
-  const bgRingsRef = useRef<HTMLDivElement | null>(null)
-  const midPortraitRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    const isTouch = window.matchMedia('(pointer: coarse)').matches
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (isTouch || prefersReducedMotion) return
-
-    let mouseX = 0
-    let mouseY = 0
-    let currentX = 0
-    let currentY = 0
-    let rafId: number | null = null
-    let isVisible = !document.hidden
-    let isIntersecting = true
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const w = window.innerWidth || 1
-      const h = window.innerHeight || 1
-      mouseX = (e.clientX / w - 0.5) * 2
-      mouseY = (e.clientY / h - 0.5) * 2
-    }
-
-    const handleVisibilityChange = () => {
-      isVisible = !document.hidden
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isIntersecting = entry.isIntersecting
-        })
-      },
-      { threshold: 0.05 },
-    )
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current)
-    }
-
-    const animate = () => {
-      if (isVisible && isIntersecting) {
-        // Inertia damping
-        currentX += (mouseX - currentX) * 0.04
-        currentY += (mouseY - currentY) * 0.04
-
-        // 1. Background atmospheric glow
-        if (bgGlowRef.current) {
-          const x = -currentX * 12
-          const y = -currentY * 8
-          bgGlowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
-        }
-
-        // 2. Background structural geometric rings
-        if (bgRingsRef.current) {
-          const x = -currentX * 14
-          const y = -currentY * 10
-          const rotZ = currentX * 1.5
-          bgRingsRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotateZ(${rotZ}deg)`
-        }
-
-        // 3. Midground: 3D Installation Monolith
-        if (midPortraitRef.current) {
-          const transX = currentX * 8
-          const transY = currentY * 6
-          const rotY = currentX * 3
-          const rotX = -currentY * 2
-          midPortraitRef.current.style.transform = `perspective(1200px) translate3d(${transX}px, ${transY}px, 0) rotateY(${rotY}deg) rotateX(${rotX}deg)`
-        }
-      }
-
-      rafId = requestAnimationFrame(animate)
-    }
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true })
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    rafId = requestAnimationFrame(animate)
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      observer.disconnect()
-      if (rafId) cancelAnimationFrame(rafId)
-    }
-  }, [])
-
   return (
     <section
       id="top"
-      ref={containerRef}
-      className="relative min-h-[90vh] overflow-hidden px-4 pb-20 pt-28 sm:px-6 sm:pt-36 lg:flex lg:min-h-[94vh] lg:items-center lg:py-24"
+      className="dot-grid-dark relative min-h-[90vh] overflow-hidden bg-[#09090b] px-4 pb-20 pt-28 sm:px-6 sm:pt-36 lg:flex lg:min-h-[92vh] lg:items-center lg:py-24"
     >
-      {/* Background Architectural Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 opacity-[0.2] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
-      />
-
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          
-          {/* Left Column: Typography, Status & Action Links */}
+          {/* Left Column: Staggered CSS Load Animations */}
           <div className="z-10 flex flex-col items-start text-left lg:col-span-7">
-            <Reveal>
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-border/80 bg-card/60 px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-md sm:text-sm">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                <span>Open to internships &amp; developer opportunities</span>
+            <div
+              className="hero-stagger"
+              style={{ '--hero-delay': '60ms' } as React.CSSProperties}
+            >
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-1.5 text-xs font-medium text-zinc-300 sm:text-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span>Class of 2027 · Open to internships &amp; backend/AI roles</span>
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal delay={100}>
-              <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-                {profile.name}
-              </h1>
-            </Reveal>
+            <h1
+              className="hero-stagger mt-6 font-display text-4xl font-bold tracking-tight text-zinc-50 sm:text-6xl lg:text-7xl"
+              style={{ '--hero-delay': '140ms' } as React.CSSProperties}
+            >
+              {profile.name}
+              <span className="text-emerald-500">.</span>
+            </h1>
 
-            <Reveal delay={180}>
-              <p className="mt-3 font-display text-lg font-medium text-primary sm:text-xl lg:text-2xl">
-                {profile.role}
-              </p>
-            </Reveal>
+            <p
+              className="hero-stagger mt-4 font-display text-lg font-medium leading-snug text-zinc-200 sm:text-xl lg:text-2xl"
+              style={{ '--hero-delay': '220ms' } as React.CSSProperties}
+            >
+              Final Year BCA Student |{' '}
+              <span className="relative inline-block font-semibold text-white">
+                <span className="relative z-10">Python Backend</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0.5 -z-0 h-[3px] bg-emerald-500"
+                />
+              </span>
+              , APIs &amp;{' '}
+              <span className="inline-flex items-center rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-400">
+                AI/ML
+              </span>
+            </p>
 
-            <Reveal delay={260}>
-              <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {profile.intro}
-              </p>
-            </Reveal>
+            <p
+              className="hero-stagger mt-5 max-w-xl text-pretty text-base leading-relaxed text-zinc-400 sm:text-lg"
+              style={{ '--hero-delay': '300ms' } as React.CSSProperties}
+            >
+              {profile.intro}
+            </p>
 
-            <Reveal delay={340}>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div
+              className="hero-stagger mt-8 flex flex-wrap items-center gap-3"
+              style={{ '--hero-delay': '380ms' } as React.CSSProperties}
+            >
+              <MagneticButton strength={0.16}>
                 <a
                   href="#projects"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-md"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-500 px-6 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-600 hover:text-white active:scale-95"
                 >
                   Explore my portfolio
                 </a>
+              </MagneticButton>
+
+              <MagneticButton strength={0.16}>
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/50 bg-zinc-900 px-5 text-sm font-semibold text-emerald-400 transition-colors hover:border-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-300 active:scale-95"
+                >
+                  <FileDown className="h-4 w-4" />
+                  <span>Download Resume</span>
+                </a>
+              </MagneticButton>
+
+              <MagneticButton strength={0.16}>
                 <a
                   href="#contact"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-card/80 px-6 text-sm font-semibold text-foreground backdrop-blur-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 px-5 text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-600 hover:bg-zinc-800 active:scale-95"
                 >
                   Get in touch
                 </a>
-                {contact.github && contact.github !== '#' && (
-                  <a
-                    href={contact.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card/80 px-4 text-sm font-medium text-foreground backdrop-blur-xs transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:text-accent-foreground"
-                    aria-label="GitHub Profile"
-                  >
-                    <GitHubIcon className="h-4 w-4 text-primary" />
-                    <span className="hidden sm:inline">GitHub</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-                  </a>
-                )}
-                {contact.linkedin && contact.linkedin !== '#' && (
-                  <a
-                    href={contact.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card/80 px-4 text-sm font-medium text-foreground backdrop-blur-xs transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:text-accent-foreground"
-                    aria-label="LinkedIn Profile"
-                  >
-                    <LinkedInIcon className="h-4 w-4 text-primary" />
-                    <span className="hidden sm:inline">LinkedIn</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-                  </a>
-                )}
-              </div>
-            </Reveal>
+              </MagneticButton>
 
-            {/* Spatial Status Strip */}
-            <Reveal delay={400}>
-              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-border/80 pt-6 text-xs text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-primary">LOC:</span>
-                  <span>{profile.location}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-primary">STATUS:</span>
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Available for hire
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+              {contact.github && contact.github !== '#' && (
+                <a
+                  href={contact.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-emerald-500/60 hover:text-emerald-400"
+                  aria-label="GitHub Profile"
+                >
+                  <GitHubIcon className="h-4 w-4 text-emerald-400" />
+                  <span className="hidden sm:inline">GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
+                </a>
+              )}
 
-          {/* Right Column: 3D Installation Art Piece */}
-          <div className="relative flex w-full items-center justify-center lg:col-span-5">
-            {/* 1. Deep Atmospheric Lighting Plane */}
-            <div
-              ref={bgGlowRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-primary/20 via-sky-500/15 to-indigo-600/10 blur-[80px] will-change-transform"
-            />
-
-            {/* 2. Precision Geometric Horizon Accents */}
-            <div
-              ref={bgRingsRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute h-[400px] w-[400px] rounded-full border border-primary/15 opacity-50 will-change-transform sm:h-[440px] sm:w-[440px]"
-            >
-              <div className="absolute inset-8 rounded-full border border-dashed border-border/50" />
+              {contact.linkedin && contact.linkedin !== '#' && (
+                <a
+                  href={contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-emerald-500/60 hover:text-emerald-400"
+                  aria-label="LinkedIn Profile"
+                >
+                  <LinkedInIcon className="h-4 w-4 text-emerald-400" />
+                  <span className="hidden sm:inline">LinkedIn</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
+                </a>
+              )}
             </div>
 
-            {/* 3. Midground 3D Physical Monolith Installation (Preserving exact original portrait) */}
+            {/* Flat Status Strip */}
             <div
-              ref={midPortraitRef}
-              className="relative z-10 aspect-3/4 w-full max-w-[340px] will-change-transform sm:max-w-[390px] lg:max-w-[440px]"
+              className="hero-stagger mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-zinc-800 pt-6 text-xs text-zinc-400"
+              style={{ '--hero-delay': '460ms' } as React.CSSProperties}
             >
-              {/* Outer 3D Light Bevel & Atmospheric Glass Rim */}
-              <div className="relative h-full w-full overflow-hidden rounded-[28px] border border-border/70 bg-gradient-to-b from-card/90 via-card/50 to-background/90 p-1.5 shadow-2xl shadow-primary/10">
-                <div className="relative h-full w-full overflow-hidden rounded-[22px]">
-                  {/* Real Portrait - Unaltered, natural proportions */}
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-emerald-400">LOC:</span>
+                <span>{profile.location}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-emerald-400">AVAILABILITY:</span>
+                <span className="inline-flex items-center gap-1.5 text-zinc-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  After 2:00 PM IST (Remote)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Clean Framed Portrait (Zinc-800 border + thin Emerald corner accents) */}
+          <div
+            className="hero-stagger relative flex w-full items-center justify-center lg:col-span-5"
+            style={{ '--hero-delay': '200ms' } as React.CSSProperties}
+          >
+            <div className="relative aspect-3/4 w-full max-w-[330px] sm:max-w-[380px] lg:max-w-[420px]">
+              {/* Crisp thin emerald corner framing ticks */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-2 -top-2 z-20 h-7 w-7 border-l-2 border-t-2 border-emerald-500"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-2 -top-2 z-20 h-7 w-7 border-r-2 border-t-2 border-emerald-500/50"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2 -left-2 z-20 h-7 w-7 border-b-2 border-l-2 border-emerald-500/50"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2 -right-2 z-20 h-7 w-7 border-b-2 border-r-2 border-emerald-500"
+              />
+
+              {/* Zinc-900 / Zinc-800 matted frame so light studio portrait sits intentionally */}
+              <div className="relative h-full w-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 p-2.5">
+                <div className="relative h-full w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                   <Image
                     src="/abhishek-portrait.jpg"
                     alt={profile.name}
                     fill
                     priority
-                    sizes="(max-width: 768px) 85vw, (max-width: 1200px) 42vw, 440px"
-                    className="h-full w-full object-cover object-top sm:object-center filter brightness-[1.02] contrast-[1.02]"
+                    sizes="(max-width: 768px) 85vw, (max-width: 1200px) 42vw, 420px"
+                    className="h-full w-full object-cover object-top filter contrast-[1.03] sm:object-center"
                     referrerPolicy="no-referrer"
                   />
-
-                  {/* Atmospheric Light & Shadow Integration Overlays */}
+                  {/* Subtle dark bottom vignette to tie portrait edge into zinc frame */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/90 via-background/15 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-sky-400/5 mix-blend-overlay"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-zinc-950/75 to-transparent"
                   />
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
+
+      {/* Bottom Scroll Cue */}
+      <a
+        href="#about"
+        aria-label="Scroll to About section"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500 transition-colors hover:text-emerald-400 lg:flex"
+      >
+        <span>Scroll</span>
+        <ArrowDown className="h-3.5 w-3.5 text-emerald-500" />
+      </a>
     </section>
   )
 }

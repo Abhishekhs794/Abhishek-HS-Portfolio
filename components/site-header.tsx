@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { EASE_OUT_EXPO, MagneticButton, SPRING_SNAPPY } from '@/components/motion-primitives'
 
 const navItems = [
   { label: 'About', href: '#about' },
@@ -38,6 +40,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const [activeSection, setActiveSection] = useState<string>('')
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -47,8 +50,7 @@ export function SiteHeader() {
       const scrollY = window.scrollY
       setScrolled(scrollY > 12)
 
-      // Header height is ~64px, check intersection around middle of header
-      const headerCheckY = 40
+      const headerCheckY = 64
       let currentTheme: 'dark' | 'light' = 'dark'
       let currentSection = ''
 
@@ -64,7 +66,6 @@ export function SiteHeader() {
         }
       }
 
-      // If user scrolled past all sections into the footer area, footer is dark navy
       if (!currentSection && scrollY > 200) {
         currentTheme = 'dark'
       }
@@ -92,49 +93,76 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header
+    <motion.header
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+        'fixed inset-x-0 top-0 z-50 transition-colors duration-200',
         theme === 'dark'
           ? scrolled
-            ? 'border-b border-white/10 bg-[#050A16]/90 shadow-lg shadow-black/20 backdrop-blur-md'
+            ? 'border-b border-zinc-800 bg-[#09090b]/95 backdrop-blur-sm'
             : 'border-b border-transparent bg-transparent'
-          : 'border-b border-slate-200/90 bg-[#F7F9FC]/92 shadow-xs shadow-slate-200/50 backdrop-blur-md',
+          : 'border-b border-zinc-200 bg-[#FAFAFA]/95 backdrop-blur-sm',
       )}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <a
           href="#top"
           className={cn(
-            'font-display text-base font-bold tracking-tight transition-colors duration-300',
-            theme === 'dark' ? 'text-white' : 'text-[#0B1528]',
+            'group font-display text-base font-bold tracking-tight transition-colors duration-200',
+            theme === 'dark' ? 'text-zinc-50' : 'text-zinc-950',
           )}
         >
           Abhishek
-          <span className={theme === 'dark' ? 'text-primary' : 'text-blue-600'}>
+          <span
+            className={cn(
+              'inline-block transition-transform duration-200 group-hover:scale-125',
+              theme === 'dark' ? 'text-emerald-500' : 'text-emerald-600',
+            )}
+          >
             .
           </span>
           HS
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul
+          className="hidden items-center gap-0.5 md:flex"
+          onMouseLeave={() => setHoveredHref(null)}
+        >
           {navItems.map((item) => {
-            const isActive = activeSection === item.href.replace('#', '')
+            const id = item.href.replace('#', '')
+            const isActive = activeSection === id
+            const showHighlight = hoveredHref ? hoveredHref === item.href : isActive
+
             return (
-              <li key={item.href}>
+              <li key={item.href} className="relative">
                 <a
                   href={item.href}
+                  onMouseEnter={() => setHoveredHref(item.href)}
                   className={cn(
-                    'rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200',
+                    'relative z-10 block rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150',
                     theme === 'dark'
-                      ? isActive
-                        ? 'font-semibold text-white'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                      : isActive
-                        ? 'font-semibold text-blue-600'
-                        : 'text-[#334155] hover:bg-slate-900/5 hover:text-[#0B1528]',
+                      ? showHighlight
+                        ? 'text-emerald-400'
+                        : 'text-zinc-400 hover:text-zinc-100'
+                      : showHighlight
+                        ? 'text-white'
+                        : 'text-zinc-600 hover:text-zinc-950',
                   )}
                 >
+                  {showHighlight && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={SPRING_SNAPPY}
+                      className={cn(
+                        'absolute inset-0 -z-10 rounded-full',
+                        theme === 'dark'
+                          ? 'border border-emerald-500/40 bg-zinc-900'
+                          : 'bg-emerald-600',
+                      )}
+                    />
+                  )}
                   {item.label}
                 </a>
               </li>
@@ -142,24 +170,28 @@ export function SiteHeader() {
           })}
         </ul>
 
-        <a
-          href="#contact"
-          className={cn(
-            'hidden rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 md:inline-block',
-            theme === 'dark'
-              ? 'bg-primary text-primary-foreground shadow-sm shadow-blue-500/20 hover:bg-blue-500'
-              : 'bg-blue-600 text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700',
-          )}
-        >
-          Get in touch
-        </a>
+        <div className="hidden md:block">
+          <MagneticButton strength={0.18}>
+            <a
+              href="#contact"
+              className={cn(
+                'inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 active:scale-95',
+                theme === 'dark'
+                  ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+                  : 'bg-zinc-950 text-white hover:bg-emerald-600',
+              )}
+            >
+              Get in touch
+            </a>
+          </MagneticButton>
+        </div>
 
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           className={cn(
             'inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 md:hidden',
-            theme === 'dark' ? 'text-white' : 'text-[#0B1528]',
+            theme === 'dark' ? 'text-zinc-50' : 'text-zinc-950',
           )}
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
@@ -168,7 +200,7 @@ export function SiteHeader() {
           <div className="flex flex-col gap-1.5">
             <span
               className={cn(
-                'h-0.5 w-5 bg-current transition-transform duration-200',
+                'h-0.5 w-5 origin-center bg-current transition-transform duration-200',
                 open && 'translate-y-2 rotate-45',
               )}
             />
@@ -180,7 +212,7 @@ export function SiteHeader() {
             />
             <span
               className={cn(
-                'h-0.5 w-5 bg-current transition-transform duration-200',
+                'h-0.5 w-5 origin-center bg-current transition-transform duration-200',
                 open && '-translate-y-2 -rotate-45',
               )}
             />
@@ -188,43 +220,54 @@ export function SiteHeader() {
         </button>
       </nav>
 
-      {open && (
-        <div
-          className={cn(
-            'border-t backdrop-blur-md transition-colors duration-300 md:hidden',
-            theme === 'dark'
-              ? 'border-white/10 bg-[#050A16]/95'
-              : 'border-slate-200 bg-[#F7F9FC]/98 shadow-md',
-          )}
-        >
-          <ul className="mx-auto flex max-w-6xl flex-col px-4 py-2 sm:px-6">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.href.replace('#', '')
-              return (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      'block rounded-md px-3 py-3 text-sm font-medium transition-colors duration-200',
-                      theme === 'dark'
-                        ? isActive
-                          ? 'bg-white/5 font-semibold text-white'
-                          : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                        : isActive
-                          ? 'bg-blue-50/80 font-semibold text-blue-600'
-                          : 'text-[#334155] hover:bg-slate-100 hover:text-[#0B1528]',
-                    )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+            className={cn(
+              'overflow-hidden border-t transition-colors duration-200 md:hidden',
+              theme === 'dark'
+                ? 'border-zinc-800 bg-[#09090b]'
+                : 'border-zinc-200 bg-[#FAFAFA]',
+            )}
+          >
+            <ul className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
+              {navItems.map((item, idx) => {
+                const isActive = activeSection === item.href.replace('#', '')
+                return (
+                  <motion.li
+                    key={item.href}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -8 }}
+                    transition={{ delay: idx * 0.03, duration: 0.2, ease: EASE_OUT_EXPO }}
                   >
-                    {item.label}
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-    </header>
+                    <a
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        'block rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-150',
+                        theme === 'dark'
+                          ? isActive
+                            ? 'bg-zinc-900 font-semibold text-emerald-400'
+                            : 'text-zinc-300 hover:bg-zinc-900 hover:text-zinc-50'
+                          : isActive
+                            ? 'bg-emerald-50 font-semibold text-emerald-700'
+                            : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950',
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  </motion.li>
+                )
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
   )
 }
-
