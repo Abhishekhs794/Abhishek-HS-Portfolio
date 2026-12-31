@@ -1,64 +1,39 @@
-# Abhishek H.S — Personal Portfolio
+# Abhishek H.S. — Portfolio
 
-A modern, responsive personal developer portfolio showcasing my education, technical skills, projects, certification, and learning journey.
+Personal portfolio website showcasing my backend API, Python, and applied AI/ML projects, education, and virtual internship credentials.
 
-## 👨‍💻 About
+Live site: https://abhishek-portfolio-mu-vert.vercel.app
 
-I'm Abhishek H.S, a BCA student focused on AI and Web Development.
-
-This portfolio represents my learning journey, practical projects, internship experience, and growing skills in web development and AI-assisted development.
-
-## ✨ Features
-
-- Responsive design for desktop, tablet, and mobile
-- Interactive full-screen intro experience
-- Animated hero section with subtle parallax interaction
-- About section
-- Technical skills section
-- Featured projects
-- Education timeline
-- Learning journey
-- Certifications
-- Contact section
-- GitHub and LinkedIn links
-- Lightweight animations designed for good performance
-
-## 🛠️ Technologies Used
-
-- Next.js
-- React
-- TypeScript
+## Stack
+- Next.js (App Router), React, TypeScript
 - Tailwind CSS
-- HTML
-- CSS
-- JavaScript
 - Lucide React
-- Git
-- GitHub
+- Deployed on Vercel
 
-## 📂 Project Structure
+## Run Locally
+```bash
+npm install
+npm run dev
+cat << 'EOF' > README.md
+# Abhishek H.S. — Portfolio
 
-```text
-app/
-├── layout.tsx
-├── page.tsx
-└── globals.css
+Personal portfolio website showcasing my backend API, Python, and applied AI/ML projects, education, and virtual internship credentials.
 
-components/
-├── intro-overlay.tsx
-├── hero.tsx
-├── about.tsx
-├── skills.tsx
-├── projects.tsx
-├── education.tsx
-├── learning-journey.tsx
-├── certifications.tsx
-├── contact.tsx
-├── site-header.tsx
-└── site-footer.tsx
+Live site: https://abhishek-portfolio-mu-vert.vercel.app
 
-lib/
-└── portfolio-data.ts
+## Stack
+- Next.js (App Router), React, TypeScript
+- Tailwind CSS
+- Lucide React
+- Deployed on Vercel
 
-public/
-└── portfolio assets
+## Run Locally
+    npm install
+    npm run dev
+
+Open http://localhost:3000 in your browser.
+
+## Contact
+- Email: ssomashekhar794@gmail.com
+- GitHub: https://github.com/Abhishekhs794
+- LinkedIn: https://linkedin.com/in/abhishek-hs-798505258
